@@ -1,6 +1,6 @@
 ---
 name: model-authoring
-description: Empirical rules for authoring PyTorch models for on-device execution on Apple platforms, covering energy-efficient inference, scalable compute, and correctness testing. Use this skill whenever the user is writing, debugging, or reviewing PyTorch model code intended for on-device execution — even if they don't explicitly mention Neural Engine or Core AI. Covers BC1S layout, op compatibility, KV cache patterns, precision rules, PSNR verification, activation functions, and common issues.
+description: Empirical rules for authoring PyTorch models for on-device execution on Apple platforms, covering energy-efficient inference, scalable compute, and correctness testing. Use this skill whenever the user is writing, debugging, or reviewing PyTorch model code intended for on-device execution — even if they don't explicitly mention Neural Engine or Core AI. Covers BC1S layout, op compatibility, KV cache patterns, precision rules, PSNR verification, LLM greedy and EOS checks, activation functions, and common issues.
 ---
 
 # Model Authoring
@@ -16,6 +16,7 @@ Use these resources on-demand — **do not read all files upfront**. Consult the
 | [`neural_engine_rules.md`](references/neural_engine_rules.md) | Neural Engine patterns: BC1S layout, Conv2d projections, per-head attention, KV cache readonly pattern, stride/dilation/pooling rules, causal mask, RoPE, chunked prefill |
 | [`gpu_rules.md`](references/gpu_rules.md) | GPU patterns: fused QKV, native SDPA, KV cache stateful pattern, MoE (GatherMM/SwitchLinear), memory-efficient loading, RMSNorm variants |
 | [`common_issues.md`](references/common_issues.md) | Debugging: PSNR issues, compilation errors, runtime problems, stale flags |
+| [`llm_checks.md`](references/llm_checks.md) | LLM checks beyond PSNR: per-token greedy match against fp32, a chat-templated turn that reaches EOS, a task score after compression |
 | [coreai-models repo](https://github.com/apple/coreai-models) | Complete working reference implementations for LLMs, vision, audio, diffusion. Explore `primitives/` and `models/` directories. |
 
 ### coreai-models: working reference implementations
@@ -99,6 +100,8 @@ Author in this order — each depends on the previous:
 | After 4-bit palettization | >= 35 dB | Compression acceptable |
 
 Verify each primitive individually before composing the full model. Also compare the full re-authored model's outputs against a baseline export (direct from HuggingFace without re-authoring) — both in Python and after compilation on device — to confirm end-to-end parity.
+
+Those gates are not enough for a language model. A short prompt can clear 70 dB while the argmax is wrong, and a greedy match on that prompt can still never end a turn. Run the three checks in [`llm_checks.md`](references/llm_checks.md) before and after compression.
 
 ### The `from_source_model` classmethod
 
