@@ -30,6 +30,12 @@ Neural Engine processes data in fixed-size blocks along the last tensor dimensio
 - Reshape or transpose tensors to move larger dimensions to the last position.
 - Design layer dimensions with this alignment in mind from the start.
 
+For partial writes to FP16 state, use a last dimension that is a **multiple of 32**
+elements and verify the update on the next call. In [#469](https://github.com/apple/coreai-models/issues/469)
+on macOS 27.0 with the Neural Engine preference, writing the first row of a
+`[2, 33]` state silently lost the update. The same write to `[2, 32]` persisted.
+Both widths meet the minimum above, but only the latter is a multiple of 64 bytes.
+
 ```python
 # BAD: last dimension is 7 — maps to width on Neural Engine, heavy padding overhead
 bad_tensor = torch.randn(1, 16, 32, 224, 7)  # NDCHW layout
