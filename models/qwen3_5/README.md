@@ -66,6 +66,11 @@ uv run models/qwen3_5/export.py --model Qwen/Qwen3.5-2B
 uv run models/qwen3_5/export.py --model Qwen/Qwen3.5-2B --max-context-length 8192
 ```
 
+If `ANECompilerOffline` crashes while compiling this 2B export for `h16p` with
+Xcode 27.2, try a newer compiler. In [#608](https://github.com/apple/coreai-models/issues/608),
+Xcode 27.3 RC compiled the model, but loading it on iOS 27.2.1 still failed with
+`failedToSpecialize`. Test the compiled asset on the target device before shipping it.
+
 ## Run a Core AI Language Model
 
 ### In your iOS and macOS applications via Foundation Models
